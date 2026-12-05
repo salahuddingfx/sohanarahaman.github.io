@@ -24,10 +24,10 @@ export function SiteNav() {
           <span className="brand-mark flex h-8 w-8 items-center justify-center text-amber">S</span>
           <span>sohana<span className="text-amber">.dev</span></span>
         </Link>
-        <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-4 xl:ml-auto xl:mr-5 xl:flex">
           {nav.map((item, index) => <Link key={item.label} href={item.href} className="mono text-xs text-white/55 transition hover:text-amber"><span className="text-amber/70">0{index + 1}</span> {item.label}</Link>)}
         </nav>
-        <div className="flex items-center gap-2"><ThemeToggle /><button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} className="glass-button xl:hidden">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button></div>
+        <div className="flex items-center gap-2 xl:border-l xl:border-white/20 xl:pl-4"><ThemeToggle /><button onClick={() => setMenuOpen(!menuOpen)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} className="glass-button xl:hidden">{menuOpen ? <X size={19} /> : <Menu size={19} />}</button></div>
       </div>
       {menuOpen && <nav aria-label="Mobile navigation" className="flex flex-col gap-3 border-t hairline px-5 py-5 xl:hidden">{nav.map((item) => <Link onClick={() => setMenuOpen(false)} key={item.label} href={item.href} className="mono rounded-xl px-3 py-2 text-sm text-white/70 transition hover:bg-white/10">{item.label}</Link>)}</nav>}
     </header>
