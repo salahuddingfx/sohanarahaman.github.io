@@ -1,18 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Check, Code2, ExternalLink, Github, Linkedin, Mail, Menu, Send, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Check, Code2, Github, Linkedin, Mail, Send } from "lucide-react";
 import { portfolio, type Project } from "@/config/portfolio";
 
-const nav = ["About", "Skills", "Projects", "Journey", "Contact"];
-
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [filter, setFilter] = useState("All");
   const [sent, setSent] = useState(false);
   const categories = ["All", ...Array.from(new Set(portfolio.projects.map((project) => project.category)))];
   const projects = useMemo(() => filter === "All" ? portfolio.projects : portfolio.projects.filter((project) => project.category === filter), [filter]);
-  const closeMenu = () => setMenuOpen(false);
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -25,15 +21,6 @@ export default function Home() {
 
   return (
     <main>
-      <header className="fixed inset-x-0 top-0 z-30 border-b hairline bg-ink/90 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between px-6">
-          <a href="#top" className="mono flex items-center gap-2 text-sm"><span className="flex h-8 w-8 items-center justify-center border border-amber text-amber">S</span><span>sohana<span className="text-amber">.dev</span></span></a>
-          <nav className="hidden items-center gap-8 md:flex">{nav.map((item, index) => <a key={item} href={`#${item.toLowerCase()}`} className="mono text-xs text-white/55 transition hover:text-amber"><span className="text-amber/70">0{index + 1}</span> {item}</a>)}</nav>
-          <button onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle navigation" className="p-2 md:hidden">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button>
-        </div>
-        {menuOpen && <nav className="flex flex-col gap-5 border-t hairline bg-ink px-6 py-6 md:hidden">{nav.map((item) => <a onClick={closeMenu} key={item} href={`#${item.toLowerCase()}`} className="mono text-sm text-white/70">{item}</a>)}</nav>}
-      </header>
-
       <section id="top" className="grid-lines relative flex min-h-screen items-center overflow-hidden px-6 pb-16 pt-32">
         <div className="mx-auto grid w-full max-w-6xl gap-16 lg:grid-cols-[1.3fr_.7fr] lg:items-end">
           <div>
@@ -62,7 +49,6 @@ export default function Home() {
 
       <section id="contact" className="section-space mx-auto max-w-6xl px-6"><div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr]"><div><p className="eyebrow">05 / Contact</p><h2 className="mt-5 max-w-md text-5xl leading-[.95]">Have a good problem?</h2><p className="mt-8 max-w-sm leading-relaxed text-white/55">Tell me what you are building, what is getting in the way, or what you are curious about.</p><div className="mt-10 space-y-3 text-sm"><a className="flex items-center gap-3 text-amber hover:text-cyan" href={`mailto:${portfolio.email}`}><Mail size={17} /> {portfolio.email}</a><a className="flex items-center gap-3 text-white/60 hover:text-cyan" href={`https://github.com/${portfolio.github}`}><Github size={17} /> github.com/{portfolio.github}</a><a className="flex items-center gap-3 text-white/60 hover:text-cyan" href={portfolio.linkedin}><Linkedin size={17} /> LinkedIn</a></div></div><form onSubmit={handleSubmit} className="panel p-6 sm:p-10"><div className="grid gap-6 sm:grid-cols-2"><label className="mono text-xs text-white/45">Your name<input required name="name" className="mt-3 w-full border-b hairline bg-transparent py-3 font-sans text-base text-white outline-none transition focus:border-amber" /></label><label className="mono text-xs text-white/45">Your email<input required type="email" name="email" className="mt-3 w-full border-b hairline bg-transparent py-3 font-sans text-base text-white outline-none transition focus:border-amber" /></label></div><label className="mono mt-8 block text-xs text-white/45">Your message<textarea required name="message" rows={5} className="mt-3 w-full resize-none border-b hairline bg-transparent py-3 font-sans text-base text-white outline-none transition focus:border-amber" /></label><button className="mt-8 flex items-center gap-3 bg-amber px-5 py-3 text-sm text-ink transition hover:bg-cyan">{sent ? <>Message ready <Check size={17} /></> : <>Open email draft <Send size={16} /></>}</button><p className="mt-4 text-xs text-white/35">This form opens your email client with the message prepared.</p></form></div></section>
 
-      <footer className="border-t hairline px-6 py-8"><div className="mx-auto flex max-w-6xl flex-col justify-between gap-4 text-xs text-white/35 sm:flex-row"><p className="mono">© {new Date().getFullYear()} {portfolio.name}</p><p className="mono">Designed and built with care <ExternalLink className="ml-1 inline" size={12} /></p></div></footer>
     </main>
   );
 }
