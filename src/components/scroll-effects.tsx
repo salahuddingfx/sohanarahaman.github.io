@@ -3,59 +3,69 @@
 import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function ScrollEffects() {
   const pathname = usePathname();
 
   useLayoutEffect(() => {
-    const context = gsap.context(() => {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reducedMotion) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-      gsap.utils.toArray<HTMLElement>("main > *, main article, .panel").forEach((element) => {
-        gsap.fromTo(element, { autoAlpha: 0, y: 44 }, {
-          autoAlpha: 1,
-          y: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: element,
-            start: "top 92%",
-            end: "top 58%",
-            scrub: 0.55,
-          },
-        });
-      });
+    const revealElements = gsap.utils.toArray<HTMLElement>("main > *, main article:not([data-timeline-item]), .panel");
+    const timelineElements = gsap.utils.toArray<HTMLElement>("[data-timeline-item]");
+    const revealTargets = new Set([...revealElements, ...timelineElements]);
+    const counters: Array<{ element: HTMLElement; tween: gsap.core.Tween }> = [];
 
-      gsap.utils.toArray<HTMLElement>("main p.mono.text-3xl.text-amber").forEach((element) => {
-        const label = element.dataset.countLabel ?? element.textContent?.trim() ?? "";
-        element.dataset.countLabel = label;
-        const match = label.match(/^(\d+)(\+?)$/);
-        if (!match) return;
+    revealElements.forEach((element) => element.classList.add("scroll-reveal"));
+    timelineElements.forEach((element) => element.classList.add("scroll-reveal", "timeline-reveal"));
 
-        const target = Number(match[1]);
-        const suffix = match[2];
-        const counter = { value: 0 };
-        gsap.fromTo(counter, { value: 0 }, {
+    gsap.utils.toArray<HTMLElement>("main p.mono.text-3xl.text-amber").forEach((element) => {
+      const label = element.dataset.countLabel ?? element.textContent?.trim() ?? "";
+      element.dataset.countLabel = label;
+      const match = label.match(/^(\d+)(\+?)$/);
+      if (!match) return;
+
+      const counter = { value: 0 };
+      const target = Number(match[1]);
+      const suffix = match[2];
+      counters.push({
+        element,
+        tween: gsap.to(counter, {
           value: target,
           duration: 1,
+          paused: true,
           ease: "none",
-          onUpdate: () => {
-            element.textContent = `${Math.round(counter.value)}${suffix}`;
-          },
-          scrollTrigger: {
-            trigger: element,
-            start: "top 88%",
-            end: "top 55%",
-            scrub: 0.2,
-          },
-        });
+          onUpdate: () => { element.textContent = `${Math.round(counter.value)}${suffix}`; },
+        }),
       });
     });
 
-    return () => context.revert();
+    const updateViewport = () => {
+      const viewportHeight = window.innerHeight;
+
+      revealTargets.forEach((element) => {
+        const bounds = element.getBoundingClientRect();
+        const visible = bounds.bottom > viewportHeight * 0.12 && bounds.top < viewportHeight * 0.88;
+        element.classList.toggle("is-visible", visible);
+      });
+
+      counters.forEach(({ element, tween }) => {
+        const progress = (viewportHeight * 0.88 - element.getBoundingClientRect().top) / (viewportHeight * 0.33);
+        tween.progress(Math.max(0, Math.min(1, progress)));
+      });
+    };
+    window.addEventListener("scroll", updateViewport, { passive: true });
+    window.addEventListener("resize", updateViewport);
+    updateViewport();
+
+    return () => {
+      window.removeEventListener("scroll", updateViewport);
+      window.removeEventListener("resize", updateViewport);
+      revealTargets.forEach((element) => element.classList.remove("scroll-reveal", "timeline-reveal", "is-visible"));
+      counters.forEach(({ element, tween }) => {
+        tween.kill();
+        element.textContent = element.dataset.countLabel ?? element.textContent;
+      });
+    };
   }, [pathname]);
 
   return null;
