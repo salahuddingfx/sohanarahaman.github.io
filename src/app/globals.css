@@ -7,6 +7,12 @@
 :root, :root[data-theme="dark"] { --github-mark: 242 238 231; }
 :root[data-theme="light"] { --github-mark: 24 23 23; }
 * { box-sizing: border-box; }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--secondary) / .58) rgb(var(--text) / .035); }
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-track { background: rgb(var(--text) / .035); }
+*::-webkit-scrollbar-thumb { border: 1px solid transparent; border-radius: 999px; background: rgb(var(--secondary) / .58); background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(var(--accent) / .85); background-clip: padding-box; }
+*::-webkit-scrollbar-corner { background: transparent; }
 html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body { margin: 0; overflow-x: clip; background: radial-gradient(ellipse at 18% 0%, rgb(var(--secondary) / .09), transparent 34rem), radial-gradient(ellipse at 86% 30%, rgb(var(--accent) / .06), transparent 38rem), rgb(var(--background)); color: rgb(var(--text)); font-family: var(--font-space-grotesk), sans-serif; transition: background-color .25s ease, color .25s ease; }
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .055; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E"); z-index: 20; }
